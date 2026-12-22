@@ -1,0 +1,5 @@
+dist/
+outils/
+__pycache__/
+*.pyc
+.~lock.*#

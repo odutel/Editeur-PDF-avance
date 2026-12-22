@@ -8,6 +8,7 @@ et le rapport joint (ou, à défaut, le dossier du fichier). Aucun serveur, aucu
 Contenu : seulement des informations techniques (versions, système, fin des journaux). Jamais le contenu des documents ;
 le dossier personnel est remplacé par « ~ » et le nom d'utilisateur par « utilisateur ».
 """
+import plateforme
 import datetime
 import getpass
 import os
@@ -326,7 +327,7 @@ def sections_diagnostic(contexte=""):
         pass
     out.append(("systeme", "Système", "\n".join(systeme), True))
     outils = []
-    for nom, cmd in (("qpdf", ["qpdf", "--version"]), ("Ghostscript", ["gs", "--version"]), ("Tesseract", ["tesseract", "--version"]),
+    for nom, cmd in (("qpdf", ["qpdf", "--version"]), ("Ghostscript", [plateforme.GS, "--version"]), ("Tesseract", ["tesseract", "--version"]),
                      ("ocrmypdf", ["ocrmypdf", "--version"]), ("ffmpeg", ["ffmpeg", "-version"]),
                      ("pdftoppm", ["pdftoppm", "-v"]), ("ImageMagick", ["magick", "-version"]), ("Ollama", ["ollama", "--version"]),
                      ("SANE (scanimage)", ["scanimage", "--version"]), ("xorriso", ["xorriso", "-version"]),
@@ -592,6 +593,15 @@ def contexte_erreur():
 _fichiers_ouverts = []
 
 
+def vrai_plantage(journal):
+    """Sous Windows, faulthandler note aussi des exceptions internes sans gravité (0x800101xx : appels COM, par exemple à
+    l'ouverture d'une boîte de dialogue) : le programme continue, ce n'est pas un arrêt brutal."""
+    if plateforme.WINDOWS:
+        journal = "\n".join(l for l in journal.splitlines() if l.startswith(("Windows fatal exception", "Fatal Python error"))
+                             and "code 0x800101" not in l)
+    return bool(journal.strip())
+
+
 def demarrer_surveillance():
     """À appeler au démarrage de l'éditeur : les arrêts brutaux (faute de segmentation…) sont consignés dans
     ~/.cache/dolphin-scripts/plantage.log ; au lancement suivant, le fichier non vide est mis de côté (il sera proposé dans
@@ -602,8 +612,10 @@ def demarrer_surveillance():
         import faulthandler
         os.makedirs(DOSSIER_CACHE, exist_ok=True)
         if os.path.isfile(JOURNAL_PLANTAGE) and os.path.getsize(JOURNAL_PLANTAGE) > 0:
-            shutil.move(JOURNAL_PLANTAGE, JOURNAL_PLANTAGE_PRECEDENT)
-            brutal = True
+            with open(JOURNAL_PLANTAGE, encoding="utf-8", errors="replace") as j:
+                brutal = vrai_plantage(j.read())
+            if brutal:
+                shutil.move(JOURNAL_PLANTAGE, JOURNAL_PLANTAGE_PRECEDENT)
         f = open(JOURNAL_PLANTAGE, "w", encoding="utf-8")
         _fichiers_ouverts.append(f)
         faulthandler.enable(file=f)

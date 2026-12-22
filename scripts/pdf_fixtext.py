@@ -1,6 +1,7 @@
 """« Corriger le texte » : mots, polices et couleurs lus dans le PDF ou par OCR, choix de la police, installation d'une police manquante, fenêtre de correction.
 
 Module de l'éditeur de PDF (Boîte à outils Dolphin), extrait de pdf_page_picker.py : le code est identique."""
+import plateforme
 import sys
 import os
 import re
@@ -69,7 +70,7 @@ def pdf_scan_pages(pdf_path, min_cover=0.8):
     graphiques) n'ont rien à gagner à passer en image : elles y perdraient leur
     texte et leurs couleurs. Renvoie un ensemble de numéros de page (à partir de 1)."""
     try:
-        sizes = subprocess.run(["pdfinfo", "-f", "1", "-l", "100000", pdf_path],
+        sizes = subprocess.run(["pdfinfo", "-enc", "UTF-8", "-f", "1", "-l", "100000", pdf_path],
                                capture_output=True, text=True, timeout=60).stdout
         area = {int(n): float(w) * float(h) / 5184.0   # points² -> pouces²
                 for n, w, h in re.findall(r"^Page\s+(\d+)\s+size:\s+([\d.]+)\s+x\s+([\d.]+)", sizes, re.M)}
@@ -114,7 +115,7 @@ def fix_words_pdf(pdf_path, page, img_w, img_h):
     """Mots d'une page de PDF numérique : liste de (QRectF en pixels de l'image,
     texte). Vide si la page n'a pas de texte ou si sa forme ne correspond pas."""
     try:
-        out = subprocess.run(["pdftotext", "-bbox", "-f", str(page), "-l", str(page), pdf_path, "-"],
+        out = subprocess.run(["pdftotext", "-enc", "UTF-8", "-bbox", "-f", str(page), "-l", str(page), pdf_path, "-"],
                              capture_output=True, text=True, timeout=60).stdout
     except (OSError, subprocess.TimeoutExpired):
         return []
@@ -125,7 +126,7 @@ def fix_words_pdf_many(pdf_path, jobs, progress=None):
     """Mots de plusieurs pages d'un même PDF en UNE lecture (beaucoup plus rapide que page par page pour un long
     document). jobs : [(page, img_w, img_h)]. Renvoie {page : mots}, comme fix_words_pdf pour chaque page."""
     try:
-        out = subprocess.run(["pdftotext", "-bbox", pdf_path, "-"], capture_output=True, text=True, timeout=900).stdout
+        out = subprocess.run(["pdftotext", "-enc", "UTF-8", "-bbox", pdf_path, "-"], capture_output=True, text=True, timeout=900).stdout
     except (OSError, subprocess.TimeoutExpired):
         return {}
     chunks = out.split("<page ")[1:]

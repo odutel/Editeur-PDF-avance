@@ -2,6 +2,10 @@
 
 **[🇫🇷 Version française](README.md)**
 
+> **Unofficial Windows port.** This repository is a modified version of the [Advanced PDF Editor](https://github.com/Joffrey-Libre/Editeur-PDF-avance) by Joffrey Debail (GPL-3.0). Modified in December 2026 by Olivier Dutel, with the help of Claude (Anthropic), to run on Windows: see the [CHANGELOG](CHANGELOG.md). The original author does not support this version.
+>
+> **On Windows:** install with `Editeur-PDF-avance-X.Y.Z-windows.exe` ([this repository's releases](../../releases)), [user guide](docs/Mode-d-emploi-Editeur-PDF-Windows.pdf) (in French). LibreOffice (ODT conversion) and NAPS2 (scanner) are installed separately. Build the installer: `py -3 construire_windows.py`. The text below describes the original Linux version, available [from its author](https://github.com/Joffrey-Libre/Editeur-PDF-avance/releases).
+
 A complete PDF editor **in a single file** (AppImage), for all recent Linux distributions and all desktops (GNOME, Cinnamon, Xfce, KDE…). Nothing to install for the editor itself: download it, run it.
 
 On KDE Plasma, the **[Dolphin Toolbox](https://github.com/Joffrey-Libre/Dolphin-Toolbox)** builds the same editor into Dolphin's right-click menu and adds other tools.
@@ -12,7 +16,7 @@ Organize, clean up, annotate, fill in and protect your PDFs in a single window: 
 
 ![A French Cerfa form filled in with the editor (fictitious values)](screenshots/formulaire-cerfa.png)
 
-The illustrated details are in the **user guide** (PDF, French and English), included in the AppImage and available with each release.
+The illustrated details are in the **user guide** (PDF, French and English), included in the AppImage and available with each release. Windows version: [Windows user guide](docs/Mode-d-emploi-Editeur-PDF-Windows.pdf) (in French), built into the application.
 
 ## Download and run
 

@@ -13,6 +13,7 @@ pages sont plus petites (ex. un scan placé sur une page de 241 x 331 pt), la
 définition demandée à ghostscript est augmentée en proportion, sinon les images
 seraient réduites à quelques centaines de pixels.
 """
+import plateforme
 import os
 import re
 import subprocess
@@ -39,12 +40,12 @@ A4_LONG_PT = 842.0
 def smallest_long_side(pdf_path):
     """Plus petit grand côté (en points) parmi les pages, ou None."""
     try:
-        info = subprocess.run(["pdfinfo", pdf_path], capture_output=True, text=True, timeout=30).stdout
+        info = subprocess.run(["pdfinfo", "-enc", "UTF-8", pdf_path], capture_output=True, text=True, timeout=30).stdout
         m = re.search(r"^Pages:\s+(\d+)", info, re.M)
         if not m:
             return None
         n = int(m.group(1))
-        sizes = subprocess.run(["pdfinfo", "-f", "1", "-l", str(n), pdf_path],
+        sizes = subprocess.run(["pdfinfo", "-enc", "UTF-8", "-f", "1", "-l", str(n), pdf_path],
                                capture_output=True, text=True, timeout=60).stdout
         longs = [max(float(w), float(h)) for w, h in
                  re.findall(r"^Page\s+\d+\s+size:\s+([\d.]+)\s+x\s+([\d.]+)", sizes, re.M)]
@@ -63,7 +64,7 @@ def gs_command(src, dst, level):
     dict_q = (f"<< /ColorACSImageDict << /QFactor {q} /Blend 1 /HSamples [1 1 1 1] /VSamples [1 1 1 1] >> "
               f"/GrayACSImageDict << /QFactor {q} /Blend 1 /HSamples [1 1 1 1] /VSamples [1 1 1 1] >> >> "
               "setdistillerparams")
-    return ["gs", "-q", "-dNOPAUSE", "-dBATCH", "-sDEVICE=pdfwrite", "-dCompatibilityLevel=1.5",
+    return [plateforme.GS, "-q", "-dNOPAUSE", "-dBATCH", "-sDEVICE=pdfwrite", "-dCompatibilityLevel=1.5",
             f"-sOutputFile={dst}",
             "-dDownsampleColorImages=true", "-dColorImageDownsampleType=/Bicubic",
             f"-dColorImageResolution={eff}", "-dColorImageDownsampleThreshold=1.0",
@@ -76,7 +77,7 @@ def gs_command(src, dst, level):
 
 def _page_count(pdf_path):
     try:
-        info = subprocess.run(["pdfinfo", pdf_path], capture_output=True, text=True, timeout=30).stdout
+        info = subprocess.run(["pdfinfo", "-enc", "UTF-8", pdf_path], capture_output=True, text=True, timeout=30).stdout
         m = re.search(r"^Pages:\s+(\d+)", info, re.M)
         return int(m.group(1)) if m else 0
     except (OSError, subprocess.TimeoutExpired, ValueError):

@@ -169,7 +169,7 @@ def add_info_badge(btn, tooltip):
     # Règle limitée au badge (sélecteur #infoBadge) : sinon l'info-bulle héritait
     # du rouge / gras / italique et s'affichait en caractères baveux.
     badge.setStyleSheet(
-        "QLabel#infoBadge { background: white; color: #d32f2f; border: 2px solid #d32f2f;"
+        "QLabel#infoBadge { background: white; color: #2e7d32; border: 2px solid #2e7d32;"
         " border-radius: 11px; font-weight: bold; font-size: 14px; font-family: 'DejaVu Sans', sans-serif; }")
     set_tooltip(badge, tooltip)
     btn._info_badge = _BadgeFilter(btn, badge)

@@ -2,6 +2,7 @@ import os as _o, tempfile as _t; DATA=_o.path.join(_o.path.dirname(_o.path.abspa
 import os, sys, subprocess, tempfile, time, glob
 os.environ["QT_QPA_PLATFORM"]="offscreen"; os.environ["HOME"]=tempfile.mkdtemp()
 sys.path.insert(0,_o.path.join(_o.path.dirname(_o.path.abspath(__file__)),"..","..","scripts"))
+import plateforme
 from PyQt6.QtWidgets import QApplication
 from PyQt6.QtGui import QImage
 app=QApplication([]); import pdf_page_picker as m
@@ -10,7 +11,7 @@ d=tempfile.mkdtemp()
 subprocess.run(["pdftoppm","-r","150","-f","1","-l","1","-png",DATA+"/test_ia.pdf",d+"/p"],check=True)
 base=glob.glob(d+"/p*.png")[0]
 bad=0
-def rot(src,a,out): subprocess.run(["convert",src,"-background","white","-rotate",str(a),"+repage",out],check=True)
+def rot(src,a,out): subprocess.run([*plateforme.CONVERT, src,"-background","white","-rotate",str(a),"+repage",out],check=True)
 for a in (0,0.5,1,-1,2.5,-2.5,4,-6,8,-9,12):
     out=f"{d}/r{a}.png"; rot(base,a,out)
     t=time.time(); r=detect_skew(QImage(out)); dt=time.time()-t

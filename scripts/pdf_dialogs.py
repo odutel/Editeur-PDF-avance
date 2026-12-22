@@ -1,6 +1,7 @@
 """Fenêtres : aperçu de rognage, signatures, masquage automatique, nettoyer et rogner, redresser, export image, raccourcis, finitions, sécurité.
 
 Module de l'éditeur de PDF (Boîte à outils Dolphin), extrait de pdf_page_picker.py : le code est identique."""
+import plateforme
 import sys
 import os
 import subprocess
@@ -1400,7 +1401,8 @@ class AboutDialog(QDialog):
         titles.addWidget(title)
         if projet.APPIMAGE:
             titles.addWidget(QLabel(f"Version {APP_VERSION}"))
-            sub = QLabel("Éditeur de PDF complet, pour toutes les distributions Linux.")
+            sub = QLabel("Éditeur de PDF complet pour Windows." if plateforme.WINDOWS else
+                         "Éditeur de PDF complet, pour toutes les distributions Linux.")
         else:
             titles.addWidget(QLabel(f"Boîte à outils Dolphin - version {APP_VERSION}"))
             sub = QLabel("Menus clic droit pour KDE / Dolphin et éditeur de PDF.")
@@ -1409,7 +1411,7 @@ class AboutDialog(QDialog):
         head.addLayout(titles)
         head.addStretch()
         lay.addLayout(head)
-        text = QLabel(
+        presentation = (
             "<b>Ce que fait l'éditeur</b><br>"
             "Réordonner, cocher et supprimer des pages, importer des PDF, images et "
             "documents, numériser au scanner, fusionner un recto/verso, normaliser en A4 "
@@ -1437,6 +1439,11 @@ class AboutDialog(QDialog):
             "<b>Composants utilisés</b><br>"
             "PyQt6, qpdf, Ghostscript, PyMuPDF, poppler, ImageMagick, SANE, Tesseract.<br><br>"
             "Créé par Joffrey Debail, avec l'aide de Claude (Anthropic).")
+        if plateforme.WINDOWS:          # traduit à part : la traduction cherche le texte d'origine en entier
+            from i18n import tr as _tr
+            presentation = _tr(presentation) + "<br>" + _tr(
+                "Repris et adapté à Windows par Olivier Dutel avec l'aide de Claude (Anthropic).")
+        text = QLabel(presentation)
         text.setWordWrap(True)
         text.setTextFormat(Qt.TextFormat.RichText)
         text.setTextInteractionFlags(Qt.TextInteractionFlag.TextSelectableByMouse)
@@ -1520,6 +1527,9 @@ class AboutDialog(QDialog):
     def guide_path():
         """Chemin du mode d'emploi (PDF) : à côté de l'installeur permanent, ou dans le dossier du programme."""
         here = os.path.dirname(os.path.abspath(__file__))
+        if plateforme.WINDOWS:
+            p = os.path.join(os.path.dirname(here), "docs", "Mode-d-emploi-Editeur-PDF-Windows.pdf")
+            return p if os.path.isfile(p) else None
         dossiers = (os.path.expanduser("~/Logiciels/dolphin-scripts"), os.path.dirname(here), here,
                     os.path.join(os.path.dirname(here), "docs"))
         if os.environ.get("APPDIR_EDITEUR"):          # AppImage : c'est le mode d'emploi de l'éditeur, inclus dans le fichier, qui passe d'abord
@@ -1540,7 +1550,10 @@ class AboutDialog(QDialog):
                    "Il se trouve normalement dans ~/Logiciels/dolphin-scripts/ : relancez install.sh pour le remettre en place."))
             return
         try:
-            subprocess.Popen(["xdg-open", path], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+            if plateforme.WINDOWS:
+                os.startfile(path)
+            else:
+                subprocess.Popen(["xdg-open", path], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
         except OSError as exc:
             QMessageBox.warning(self, "Mode d'emploi", f"Impossible d'ouvrir le mode d'emploi : {exc}\n\nFichier : {path}")
 

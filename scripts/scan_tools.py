@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Outils de numérisation sans interface : lecture des options annoncées par un scanner, noms lisibles,
 scanners ajoutés à la main, profils nommés. Aucune dépendance à Qt (testable seule)."""
+import plateforme
 import json
 import os
 import re
@@ -61,7 +62,7 @@ def parse_scanner_options(text):
 def read_options(device_id, timeout=25):
     """Interroge le scanner. Renvoie (options, erreur) ; options = None si le scanner n'a pas répondu."""
     try:
-        done = subprocess.run(["scanimage", "-d", device_id, "--help"], capture_output=True, text=True, timeout=timeout)
+        done = subprocess.run([*plateforme.SCANIMAGE, "-d", device_id, "--help"], capture_output=True, text=True, timeout=timeout)
     except (OSError, subprocess.TimeoutExpired) as exc:
         return None, str(exc)
     if "--mode" not in done.stdout and "--resolution" not in done.stdout:

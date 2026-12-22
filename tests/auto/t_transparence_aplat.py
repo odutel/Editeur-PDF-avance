@@ -4,6 +4,7 @@ import os, sys, subprocess, tempfile
 import numpy as np
 from PIL import Image, ImageDraw
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "scripts"))
+import plateforme
 import pdf_annot as A
 from PyQt6.QtGui import QImage
 ok = lambda c, t: print(("OK  " if c else "ÉCHEC"), t)
@@ -23,7 +24,7 @@ def stats(a):
 base = stats(src)
 def appliquer(path, force):
     w, h = Image.open(path).size; out = os.path.join(d, f"o{force}_{w}.png")
-    subprocess.run(["convert", path] + A.ghost_args(w, h, force, A.paper_saturation(QImage(path))) + [out], check=True); return out
+    subprocess.run([*plateforme.CONVERT, path] + A.ghost_args(w, h, force, A.paper_saturation(QImage(path))) + [out], check=True); return out
 for force in (2, 63):
     s = stats(appliquer(src, force))
     ok(abs(s["bas"] - base["bas"]) <= 2 and abs(s["milieu"] - base["milieu"]) <= 2,

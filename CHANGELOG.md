@@ -2,6 +2,11 @@
 
 Numérotation : MAJEUR.MINEUR.CORRECTIF (0.x = version de test avant la 1.0).
 
+## Portage Windows non officiel (décembre 2026) / Unofficial Windows port (December 2026)
+
+- Version modifiée de la 0.1.31 par Olivier Dutel, avec l'aide de Claude (Anthropic) : fonctionnement sous Windows 11, scanner par NAPS2, impression par Windows, installeur, mode d'emploi Windows. Signalements et mises à jour désactivés.
+- Modified version of 0.1.31 by Olivier Dutel, with the help of Claude (Anthropic): runs on Windows 11, scanning through NAPS2, printing through Windows, installer, Windows user guide. Problem reports and updates disabled.
+
 ## 0.1.31
 
 - Fenêtres : boutons Réduire et Agrandir sur tous les bureaux (Cinnamon, GNOME…).

@@ -17,7 +17,7 @@ for n in ("README.md", "README.en.md", "SECURITY.md", "CHANGELOG.md"):
 ok("LICENCES-ET-SOURCES.md" in lire("README.md") and "LICENCES-ET-SOURCES.md" in lire("README.en.md"), "les README renvoient aux licences des composants")
 import projet
 from pdf_ui import APP_VERSION
-ok(projet.DEPOT_GITHUB == "Joffrey-Libre/Editeur-PDF-avance" and projet.NOM_PROJET == "Éditeur de PDF avancé", "signalements : dépôt et nom de l'éditeur (pas de la Boîte à outils)")
+ok(projet.DEPOT_GITHUB == ("" if sys.platform == "win32" else "Joffrey-Libre/Editeur-PDF-avance") and projet.NOM_PROJET == "Éditeur de PDF avancé", "signalements : dépôt et nom de l'éditeur (pas de la Boîte à outils)")
 ch = lire("CHANGELOG.md")
 m = re.search(r"^## (\d+\.\d+\.\d+)", ch, re.M)
 ok(m is not None and m.group(1) == APP_VERSION, f"CHANGELOG : première entrée = version de l'éditeur ({APP_VERSION})")

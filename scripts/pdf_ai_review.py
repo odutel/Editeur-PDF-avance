@@ -96,9 +96,8 @@ def save_text_as(parent, text, base_name, folder, run=None):
         src = os.path.join(tmp, "texte.txt")
         with open(src, "w", encoding="utf-8") as fh:
             fh.write(text)
-        profile = "file://" + os.path.join(tmp, "profile")
         target = ext[1:]
-        run(subprocess.run, _office.commande_libreoffice([f"-env:UserInstallation={profile}", "--headless", "--convert-to",
+        run(subprocess.run, _office.commande_libreoffice([_office.option_profil(os.path.join(tmp, "profile")), "--headless", "--convert-to",
                                                           target, "--outdir", tmp, src]), capture_output=True, timeout=300)
         out = os.path.join(tmp, "texte." + target)
         if not os.path.isfile(out):

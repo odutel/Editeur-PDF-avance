@@ -3,6 +3,7 @@ rendu robuste des pages (qpdf, ghostscript, PyMuPDF, pdfimages).
 
 Ces méthodes ont été sorties de pdf_page_picker.py sans changer leur code ; la fenêtre principale
 les reçoit en héritant de ImportMixin."""
+import plateforme
 import sys
 import os
 import subprocess
@@ -36,7 +37,7 @@ class ImportMixin:
             work_dir, f"repaired-gs-force-{short_path_id(src_path)}.pdf"
         )
         gs_result = subprocess.run(
-            ["gs", "-sDEVICE=pdfwrite", "-dNOPAUSE", "-dBATCH", "-dQUIET",
+            [plateforme.GS, "-sDEVICE=pdfwrite", "-dNOPAUSE", "-dBATCH", "-dQUIET",
              f"-o{gs_repaired_path}", src_path],
             capture_output=True, text=True, timeout=120
         )
@@ -124,7 +125,7 @@ class ImportMixin:
                 # corrompues, même si l'aperçu semble correct).
                 rasterized_pdf = os.path.join(work_dir, f"{name_prefix}-rasterized.pdf")
                 convert_result = subprocess.run(
-                    ["convert", "-density", "140"] + direct_thumbs + [rasterized_pdf],
+                    [*plateforme.CONVERT, "-density", "140"] + direct_thumbs + [rasterized_pdf],
                     capture_output=True, timeout=120
                 )
                 if convert_result.returncode == 0 and os.path.isfile(rasterized_pdf):
@@ -145,7 +146,7 @@ class ImportMixin:
             if mupdf_thumbs and mupdf_suspicious < best_suspicious:
                 rasterized_pdf = os.path.join(work_dir, f"{name_prefix}-rasterized-mupdf.pdf")
                 convert_result = subprocess.run(
-                    ["convert", "-density", "140"] + mupdf_thumbs + [rasterized_pdf],
+                    [*plateforme.CONVERT, "-density", "140"] + mupdf_thumbs + [rasterized_pdf],
                     capture_output=True, timeout=120
                 )
                 if convert_result.returncode == 0 and os.path.isfile(rasterized_pdf):
@@ -171,7 +172,7 @@ class ImportMixin:
             if extracted_thumbs and extracted_suspicious < best_suspicious:
                 rasterized_pdf = os.path.join(work_dir, f"{name_prefix}-rasterized-extract.pdf")
                 convert_result = subprocess.run(
-                    ["convert", "-density", "150"] + extracted_thumbs + [rasterized_pdf],
+                    [*plateforme.CONVERT, "-density", "150"] + extracted_thumbs + [rasterized_pdf],
                     capture_output=True, timeout=120
                 )
                 if convert_result.returncode == 0 and os.path.isfile(rasterized_pdf):
@@ -235,7 +236,7 @@ class ImportMixin:
             work_dir, f"repaired-gs-{short_path_id(src_path)}.pdf"
         )
         gs_result = subprocess.run(
-            ["gs", "-sDEVICE=pdfwrite", "-dNOPAUSE", "-dBATCH", "-dQUIET",
+            [plateforme.GS, "-sDEVICE=pdfwrite", "-dNOPAUSE", "-dBATCH", "-dQUIET",
              f"-o{gs_repaired_path}", src_path],
             capture_output=True, text=True, timeout=120
         )
@@ -272,6 +273,7 @@ class ImportMixin:
             path = url.toLocalFile()
             if not path:
                 continue
+            path = os.path.normpath(path)                # Qt donne des « / », Windows attend des « \ »
             if os.path.isfile(path) and path.lower().endswith(self.DROP_EXTS):
                 good.append(path)
             else:
@@ -432,7 +434,7 @@ class ImportMixin:
                 # en silence si une fenêtre LibreOffice est déjà ouverte.
                 lo_profile = os.path.join(work_dir, "lo-profile")
                 import office
-                lo_args = ["--headless", f"-env:UserInstallation=file://{lo_profile}",
+                lo_args = ["--headless", office.option_profil(lo_profile),
                            "--convert-to", "pdf", filepath, "--outdir", conv_dir]
                 result = subprocess.run(
                     office.commande_libreoffice(lo_args) or (["libreoffice"] + lo_args),

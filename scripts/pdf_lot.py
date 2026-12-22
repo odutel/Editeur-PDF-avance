@@ -1,4 +1,5 @@
 """Éditeur : traitements de plusieurs pages à la fois (nettoyer, redresser, orienter, appliquer une retouche, assembler)."""
+import plateforme
 import datetime
 import os
 import re
@@ -389,7 +390,7 @@ class LotMixin:
             # réencodage JPEG, donc pas de perte de qualité en double).
             # Centré, sur fond blanc, si les deux morceaux n'ont pas la
             # même largeur (ou hauteur en côte à côte).
-            convert_cmd = ["convert"]
+            convert_cmd = [*plateforme.CONVERT]
             for src_path, crop, rot in ((recto_highres, recto_crop, recto_rot),
                                         (verso_highres, verso_crop, verso_rot)):
                 if crop or rot:
@@ -404,7 +405,7 @@ class LotMixin:
             convert_cmd += ["-background", "white", "-gravity", "center",
                             append_flag, combined_path]
         else:
-            convert_cmd = ["convert", recto_highres, verso_highres,
+            convert_cmd = [*plateforme.CONVERT, recto_highres, verso_highres,
                            append_flag, combined_path]
         result = subprocess.run(
             convert_cmd, capture_output=True, text=True, timeout=60
@@ -425,7 +426,7 @@ class LotMixin:
         # et les tailles d'image en entrée).
         combined_thumb_path = os.path.join(work_dir, f"combined-thumb-{self.next_entry_id}.jpg")
         thumb_result = subprocess.run(
-            ["convert", combined_path, "-resize", "210x280", combined_thumb_path],
+            [*plateforme.CONVERT, combined_path, "-resize", "210x280", combined_thumb_path],
             capture_output=True, text=True, timeout=30
         )
         if thumb_result.returncode != 0 or not os.path.isfile(combined_thumb_path):
@@ -600,7 +601,7 @@ class LotMixin:
                     break                       # fenêtre fermée entre-temps
                 try:
                     if not is_image:
-                        txt = subprocess.run(["pdftotext", "-f", str(page), "-l", str(page), src, "-"],
+                        txt = subprocess.run(["pdftotext", "-enc", "UTF-8", "-f", str(page), "-l", str(page), src, "-"],
                                              capture_output=True, text=True, timeout=60).stdout
                         if len(re.sub(r"\s", "", txt)) >= 40:
                             continue            # vrai texte : page numérique, on n'y touche pas
@@ -885,7 +886,7 @@ class LotMixin:
                     in_path = os.path.join(work_dir, f"sk-in-{seq}-{eid}.png")
                     out_path = os.path.join(work_dir, f"straight-{seq}-{eid}.png")
                     img.save(in_path, "PNG")
-                    res = subprocess.run(["convert", in_path] + straighten_args(img.width(), img.height(), angle,
+                    res = subprocess.run([*plateforme.CONVERT, in_path] + straighten_args(img.width(), img.height(), angle,
                                                                                 coloured_paper(img)) + [out_path],
                                          capture_output=True, timeout=180)
                     try:

@@ -8,6 +8,7 @@ Cette recherche INFORME : rien n'est téléchargé ni installé sans un clic de 
 projet (adresses HTTPS de GitHub uniquement), vérifie son empreinte SHA-256 (fichier .sha256 publié avec lui, obligatoire),
 puis le range dans le dossier Téléchargements. Il ne remplace jamais l'ancien fichier lui-même.
 """
+import plateforme
 import hashlib
 import json
 import os
@@ -45,7 +46,7 @@ MOTIF_NOM = re.compile(r"^Editeur-PDF-avance-(\d+\.\d+\.\d+)-x86_64\.AppImage$")
 
 def disponible():
     """Vrai si une des deux formes de mise à jour est prévue dans cette version du logiciel."""
-    return MISE_A_JOUR_INTEGREE or MISE_A_JOUR_APPIMAGE
+    return not plateforme.WINDOWS and (MISE_A_JOUR_INTEGREE or MISE_A_JOUR_APPIMAGE)
 
 
 def actif():

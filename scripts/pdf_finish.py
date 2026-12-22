@@ -22,6 +22,7 @@ Ordre à respecter par l'appelant : numéros/filigrane d'abord (sur le PDF déj�
 mis en page), nettoyage après la compression (qui réécrit les informations),
 mot de passe en tout dernier (un PDF chiffré ne peut plus être retravaillé).
 """
+__import__("plateforme")  # outils au PATH et sorties en UTF-8, sans import « inutilisé » pour pyflakes
 import base64
 import json
 import math
@@ -216,7 +217,7 @@ def page_sizes(pdf_path, password=None):
     """Liste (largeur, hauteur) en points de chaque page TELLE QU'ELLE S'AFFICHE
     (la rotation est prise en compte : une page de 842 x 595 tournée de 90° compte
     pour 595 x 842). Lève RuntimeError si le fichier ne se lit pas."""
-    cmd = ["pdfinfo", "-f", "1", "-l", "100000"]
+    cmd = ["pdfinfo", "-enc", "UTF-8", "-f", "1", "-l", "100000"]
     if password:
         cmd += ["-upw", password]
     out = subprocess.run(cmd + [pdf_path], capture_output=True, text=True, timeout=60)

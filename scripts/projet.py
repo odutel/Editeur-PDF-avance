@@ -2,6 +2,7 @@
 
 Tout ce qui est vide est simplement masqué dans les fenêtres (rien d'affiché à moitié).
 """
+import sys
 
 NOM_PROJET = "Éditeur de PDF avancé"
 
@@ -28,6 +29,12 @@ CONSEIL_PYQT = "Cette copie de l'éditeur est incomplète : téléchargez de nou
 # Volontairement vide pour la première publication : le cœur et la page de soutien n'apparaissent pas. À remplir quand les dons sont prêts.
 LIENS_DONS = []
 # (futur) LIENS_DONS = [("Liberapay", "https://liberapay.com/dolphin-toolbox")]
+
+# Portage Windows non officiel : les signalements et les mises à jour ne doivent pas viser l'auteur d'origine.
+# Mettre ici son propre « utilisateur/depot » et son adresse pour les recevoir. Vide = rien.
+if sys.platform == "win32":
+    EMAIL_SIGNALEMENT = ""
+    DEPOT_GITHUB = ""
 
 
 def url_depot():

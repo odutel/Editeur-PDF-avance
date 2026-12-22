@@ -9,6 +9,7 @@
    d'impression est mise à jour APRÈS confirmation, avec les droits de l'administrateur demandés par le système (pkexec).
 Les fonctions sans fenêtre n'utilisent pas Qt : elles se testent seules.
 """
+import plateforme
 import json
 import os
 import re
@@ -319,6 +320,11 @@ def queue_supports_duplex(name):
     """Vrai si la file propose le recto-verso (option Duplex du pilote, ou sides)."""
     if name in _DUPLEX_CACHE:
         return _DUPLEX_CACHE[name]
+    if plateforme.WINDOWS:
+        from PyQt6.QtPrintSupport import QPrinter, QPrinterInfo
+        modes = QPrinterInfo.printerInfo(name).supportedDuplexModes()
+        _DUPLEX_CACHE[name] = any(m != QPrinter.DuplexMode.DuplexNone for m in modes)
+        return _DUPLEX_CACHE[name]
     code, out = _run(["lpoptions", "-p", name, "-l"], timeout=4)
     if code != 0:
         return False
@@ -460,17 +466,17 @@ def apply_color(src, dst, level, calibration=None):
     if level == "calibrated":
         return _apply_calibration(src, dst, calibration)
     args = color_args(level)
-    if not args or not shutil.which("convert"):
+    if not args or not shutil.which(plateforme.CONVERT[0]):
         return False
     try:
-        r = subprocess.run(["convert", src] + args + [dst], capture_output=True, timeout=300, check=False)
+        r = subprocess.run([*plateforme.CONVERT, src] + args + [dst], capture_output=True, timeout=300, check=False)
     except (OSError, subprocess.SubprocessError):
         return False
     return r.returncode == 0 and os.path.isfile(dst)
 
 
 def _apply_calibration(src, dst, cal):
-    if not cal or not shutil.which("convert"):
+    if not cal or not shutil.which(plateforme.CONVERT[0]):
         return False
     try:
         import printer_calibration
@@ -480,7 +486,7 @@ def _apply_calibration(src, dst, cal):
     try:
         if not printer_calibration.make_clut(cal, clut):
             return False
-        r = subprocess.run(["convert", src, clut, "-clut", "-modulate", f"100,{int(cal.get('sat', 100))},100", dst],
+        r = subprocess.run([*plateforme.CONVERT, src, clut, "-clut", "-modulate", f"100,{int(cal.get('sat', 100))},100", dst],
                            capture_output=True, timeout=300, check=False)
     except (OSError, subprocess.SubprocessError):
         return False
@@ -677,13 +683,17 @@ class PrintPanel(QDialog if HAS_QT else object):
         self.btn_cal.setToolTip(f'<table width="320"><tr><td>{CAL_TIP}</td></tr></table>')
         self.btn_cal.clicked.connect(self._on_calibrate)
         lay.addWidget(self.btn_cal)
-        lay.addWidget(QLabel("<b>Qualité d'impression</b>"))
+        quality_label = QLabel("<b>Qualité d'impression</b>")
+        lay.addWidget(quality_label)
         self.quality_combo = QComboBox()
         for key, name in QUALITY_LEVELS:
             self.quality_combo.addItem(name, key)
         self.quality_combo.setToolTip("Brouillon : rapide, moins d'encre. Haute : plus lent, meilleur rendu des "
                                       "photos et des petits caractères ; utilise le mode « photo » du pilote quand il en a un.")
         lay.addWidget(self.quality_combo)
+        if plateforme.WINDOWS:          # qualité : dans « Plus d'options… » (pilote)
+            for w in (quality_label, self.quality_combo):
+                w.hide()
         mid = QHBoxLayout()
         mid.addWidget(QLabel("Copies :"))
         self.copies = QSpinBox()

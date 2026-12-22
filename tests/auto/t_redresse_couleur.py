@@ -3,6 +3,7 @@ import os as _o, sys, tempfile, subprocess
 import os
 os.environ["QT_QPA_PLATFORM"]="offscreen"
 sys.path.insert(0,_o.path.join(_o.path.dirname(_o.path.abspath(__file__)),"..","..","scripts"))
+import plateforme
 from PyQt6.QtGui import QGuiApplication, QImage, QColor
 app=QGuiApplication([]); import pdf_annot as a
 ok=lambda c,t:print(("OK  " if c else "ÉCHEC"),t)
@@ -10,7 +11,7 @@ d=tempfile.mkdtemp()
 def run(bg):
     img=QImage(1654,2339,QImage.Format.Format_RGB32); img.fill(QColor(*bg)); img.save(d+"/in.png")
     ang=0.5
-    cmd=["convert",d+"/in.png"]+a.straighten_args(img.width(),img.height(),ang,a.coloured_paper(img))+[d+"/out.png"]
+    cmd=[*plateforme.CONVERT, d+"/in.png"]+a.straighten_args(img.width(),img.height(),ang,a.coloured_paper(img))+[d+"/out.png"]
     subprocess.run(cmd,check=True); return QImage(d+"/out.png"),a.coloured_paper(img)
 out,col=run((190,245,170)); ok(col,"papier vert reconnu comme coloré")
 # aucun pixel blanc sur les 4 bords

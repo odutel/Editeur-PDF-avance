@@ -2,6 +2,10 @@
 
 **[🇬🇧 English version](README.en.md)**
 
+> **Portage Windows non officiel.** Ce dépôt est une version modifiée de l'[Éditeur de PDF avancé](https://github.com/Joffrey-Libre/Editeur-PDF-avance) de Joffrey Debail (GPL-3.0). Modifications apportées en décembre 2026 par Olivier Dutel, avec l'aide de Claude (Anthropic), pour le faire fonctionner sous Windows : voir le [CHANGELOG](CHANGELOG.md). L'auteur d'origine n'assure pas le support de cette version.
+>
+> **Sous Windows :** installez avec `Editeur-PDF-avance-X.Y.Z-windows.exe` ([versions de ce dépôt](../../releases)), [mode d'emploi](docs/Mode-d-emploi-Editeur-PDF-Windows.pdf). LibreOffice (conversion ODT) et NAPS2 (scanner) s'installent à part. Construire l'installeur : `py -3 construire_windows.py`. Le texte ci-dessous décrit la version Linux d'origine, disponible [chez son auteur](https://github.com/Joffrey-Libre/Editeur-PDF-avance/releases).
+
 Un éditeur de PDF complet **en un seul fichier** (AppImage), pour toutes les distributions Linux récentes et tous les bureaux (GNOME, Cinnamon, Xfce, KDE…). Rien à installer pour l'éditeur lui-même : vous le téléchargez, vous le lancez.
 
 Sous KDE Plasma, la **[Boîte à outils Dolphin](https://github.com/Joffrey-Libre/Dolphin-Toolbox)** intègre le même éditeur au clic droit de Dolphin et ajoute d'autres outils.
@@ -12,7 +16,7 @@ Organiser, nettoyer, annoter, remplir et protéger vos PDF dans une seule fenêt
 
 ![Un formulaire Cerfa rempli dans l'éditeur (valeurs fictives)](screenshots/formulaire-cerfa.png)
 
-Le détail, illustré, est dans le **mode d'emploi** (PDF, français et anglais), inclus dans l'AppImage et disponible avec chaque version.
+Le détail, illustré, est dans le **mode d'emploi** (PDF, français et anglais), inclus dans l'AppImage et disponible avec chaque version. Version Windows : [mode d'emploi Windows](docs/Mode-d-emploi-Editeur-PDF-Windows.pdf), intégré à l'application.
 
 ## Télécharger et lancer
 

@@ -2,6 +2,7 @@ import os as _o, tempfile as _t; DATA=_o.path.join(_o.path.dirname(_o.path.abspa
 import os, sys, subprocess, tempfile, glob
 os.environ["QT_QPA_PLATFORM"]="offscreen"; os.environ["HOME"]=tempfile.mkdtemp()
 sys.path.insert(0,_o.path.join(_o.path.dirname(_o.path.abspath(__file__)),"..","..","scripts"))
+import plateforme
 from PyQt6.QtWidgets import QApplication, QDialog
 from PyQt6.QtGui import QImage
 from PyQt6.QtTest import QTest
@@ -12,7 +13,7 @@ ok=lambda c,t:print(("OK  " if c else "ÉCHEC"),t)
 d=tempfile.mkdtemp()
 subprocess.run(["pdftoppm","-r","120","-f","1","-l","1","-png",DATA+"/test_ia.pdf",d+"/p"],check=True)
 base=glob.glob(d+"/p*.png")[0]; tilted=d+"/tilt.png"
-subprocess.run(["convert",base,"-background","white","-rotate","3.2","+repage",tilted],check=True)
+subprocess.run([*plateforme.CONVERT, base,"-background","white","-rotate","3.2","+repage",tilted],check=True)
 w=m.PdfPagePickerWindow(None,[]); w.pdf_path=d+"/x.pdf"; w.work_dir_obj=tempfile.TemporaryDirectory(); w.build_ui(); w.resize(1300,800); w.show(); app.processEvents()
 w.import_paths([tilted]); QTest.qWait(2500)
 eid=list(w.grid_order)[0]

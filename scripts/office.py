@@ -1,7 +1,9 @@
 """Où trouver LibreOffice, quelle que soit la façon dont il a été installé : paquet de la distribution (soffice,
 libreoffice), paquets du site officiel (/opt/libreoffice25.8/…, commande « libreoffice25.8 »), Snap ou Flatpak."""
+import plateforme
 import glob
 import os
+import pathlib
 import re
 import shutil
 
@@ -25,6 +27,11 @@ def chemin_libreoffice(path=None, racine=""):
         p = shutil.which(nom, path=path)
         if p:
             return p
+    if plateforme.WINDOWS and path is None:
+        for v in ("ProgramFiles", "ProgramFiles(x86)"):
+            p = os.path.join(os.environ.get(v, ""), "LibreOffice", "program", "soffice.exe")
+            if os.path.isfile(p):
+                return p
     dossiers = (path if path is not None else os.environ.get("PATH", "")).split(os.pathsep)
     versionnes = []
     for d in dossiers:                                   # commandes « libreoffice25.8 » des paquets du site officiel
@@ -41,6 +48,12 @@ def chemin_libreoffice(path=None, racine=""):
         if _executable(p):
             return p
     return None
+
+
+def option_profil(dossier):
+    """Option « profil isolé » : sous Windows, l'adresse doit être de la forme file:///C:/…"""
+    uri = pathlib.Path(os.path.abspath(dossier)).as_uri() if plateforme.WINDOWS else "file://" + dossier
+    return "-env:UserInstallation=" + uri
 
 
 def flatpak_libreoffice(racine=""):

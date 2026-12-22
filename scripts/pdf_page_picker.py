@@ -47,6 +47,7 @@ Dans ce fichier :
   - Fenêtre principale (PdfPagePickerWindow) : grille, import, scanner, recto/verso, création du PDF
   - Mode sans fenêtre (cli_recto_verso) et point d'entrée (main)
 """
+import plateforme
 import sys
 import os
 import subprocess
@@ -669,8 +670,10 @@ class PdfPagePickerWindow(OrdreMixin, EnvoiMixin, LotMixin, ScanMixin, Calibrati
 
         tb = tb2        # ligne du bas : tout ce qui suit
 
-        options = QVBoxLayout()
-        options.setSpacing(6)
+        # sur deux rangées, après les finitions : la barre reste basse
+        options = QGridLayout()
+        options.setHorizontalSpacing(18)
+        options.setVerticalSpacing(6)
         self.normalize_checkbox = QCheckBox("Normaliser en A4")
         set_tooltip(self.normalize_checkbox,
             "Met TOUTES les pages au format A4 exact (595 x 842 pt) : "
@@ -746,17 +749,13 @@ class PdfPagePickerWindow(OrdreMixin, EnvoiMixin, LotMixin, ScanMixin, Calibrati
             "Une page sans assez de texte (photo, page presque vide) ou déjà droite n'est <b>pas touchée</b>. "
             "Pour revenir en arrière : « Restaurer ».")
         self.auto_straight_checkbox.toggled.connect(save_straight_pref)
-        options.addWidget(self.normalize_checkbox)
-        options.addLayout(compress_row)
-        options.addWidget(self.auto_orient_checkbox)
-        options.addWidget(self.auto_edges_checkbox)
-        options.addWidget(self.auto_straight_checkbox)
-        tb.addLayout(options)
+        options.addWidget(self.normalize_checkbox, 0, 0)
+        options.addLayout(compress_row, 1, 0)
+        options.addWidget(self.auto_orient_checkbox, 0, 1)
+        options.addWidget(self.auto_edges_checkbox, 1, 1)
+        options.addWidget(self.auto_straight_checkbox, 0, 2)
 
         if pdf_finish is not None:
-            tb.addSpacing(2)
-            tb.addWidget(self._separator())
-            tb.addSpacing(2)
             # créés avec le texte le plus long pour réserver la largeur, puis remis au texte court
             self.finish_btn = self._tool_button(
                 "Finitions (2)", "finish", self.open_finish_dialog,
@@ -786,6 +785,10 @@ class PdfPagePickerWindow(OrdreMixin, EnvoiMixin, LotMixin, ScanMixin, Calibrati
                 width=96)
             tb.addWidget(self.form_btn)
 
+        tb.addSpacing(2)
+        tb.addWidget(self._separator())
+        tb.addSpacing(10)
+        tb.addLayout(options)
         tb.addStretch()
 
         self.create_btn = self._tool_button(
@@ -914,9 +917,8 @@ class PdfPagePickerWindow(OrdreMixin, EnvoiMixin, LotMixin, ScanMixin, Calibrati
         grid_container.setContextMenuPolicy(Qt.ContextMenuPolicy.CustomContextMenu)
         grid_container.customContextMenuRequested.connect(self.grid_menu)
         self.grid_hint = QLabel(
-            "Aucune page pour l'instant.\n\nGlissez des fichiers ici depuis Dolphin,\n"
-            "ou copiez-les dans Dolphin (ou une capture d'écran) puis Ctrl + V,\n"
-            "ou utilisez « Ajouter » / « Scanner » en haut.\n\n(Clic droit ici : Ajouter ou Coller)", grid_container)
+            "Glissez des fichiers ici, ou copiez/collez,\n"
+            "ou utilisez les boutons Ajouter ou Scanner du menu\n(clic droit ici = Ajouter ou Coller)", grid_container)
         self.grid_hint.setAlignment(Qt.AlignmentFlag.AlignCenter)
         self.grid_hint.setWordWrap(True)
         self.grid_hint.setAttribute(Qt.WidgetAttribute.WA_TransparentForMouseEvents)
@@ -2145,7 +2147,7 @@ def cli_recto_verso(argv):
         for i, src in enumerate((img1, img2)):
             # Redressement EXIF d'abord : le rognage travaille sur l'image telle qu'on la voit
             oriented = os.path.join(work, f"p{i}.png")
-            r = subprocess.run(["convert", f"{src}[0]", "-auto-orient", "-background", "white",
+            r = subprocess.run([*plateforme.CONVERT, f"{src}[0]", "-auto-orient", "-background", "white",
                                 "-alpha", "remove", "-alpha", "off", oriented],
                                capture_output=True, text=True, timeout=120)
             if r.returncode != 0 or not os.path.isfile(oriented):
@@ -2156,7 +2158,7 @@ def cli_recto_verso(argv):
                 crop = content_crop_geometry(oriented, detect_image_dpi(src))
             sources.append(oriented)
             crops.append(crop)
-        cmd = ["convert"]
+        cmd = [*plateforme.CONVERT]
         for path, crop in zip(sources, crops, strict=False):
             if crop:
                 cmd += ["(", path, "-crop", crop, "+repage", ")"]
@@ -2243,7 +2245,7 @@ def main():
 
     # AppImage : vérifie ce que le système a déjà (LibreOffice, scanner, impression, langues d'OCR) et propose d'ajouter
     # ce qui manque. Rien ne s'affiche si tout est présent, ni hors AppImage.
-    if projet.APPIMAGE:
+    if projet.APPIMAGE and not plateforme.WINDOWS:
         try:
             import composants
             composants.verifier_au_demarrage()
@@ -2316,7 +2318,7 @@ def main():
         sys.stderr.flush()
     except Exception:
         pass
-    os._exit(code)
+    plateforme.quitter(code)
 
 
 if __name__ == "__main__":

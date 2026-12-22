@@ -18,13 +18,13 @@ def run(choice, name="nouveau-document"):
     W._ask_start_choice=lambda self,c=choice:c
     w=W(None,[]); w.load_and_show(); return state.get("w")
 # 1 nouveau puis ajout
-w=run("new"); ok(w.pdf_path==H+"/nouveau-document.pdf","départ : nom par défaut"); ok(w._auto_name,"flag auto")
+w=run("new"); ok(os.path.normpath(w.pdf_path)==os.path.normpath(H+"/nouveau-document.pdf"),"départ : nom par défaut"); ok(w._auto_name,"flag auto")
 w.import_paths([src]); QTest.qWait(2500)
-ok(w.pdf_path==D+"/Mon courrier.pdf" and "Mon courrier" in w.header_label.text(),f"nom adopté : {w.pdf_path} | {w.header_label.text()}")
+ok(os.path.normpath(w.pdf_path)==os.path.normpath(D+"/Mon courrier.pdf") and "Mon courrier" in w.header_label.text(),f"nom adopté : {w.pdf_path} | {w.header_label.text()}")
 ok(w.origin_path is None,"origine non écrasable")
 # 2 nom perso gardé
 w=run("new","dossier-banque"); w.import_paths([src]); QTest.qWait(2500)
-ok(w.pdf_path==H+"/dossier-banque.pdf","nom choisi par l'utilisateur conservé")
+ok(os.path.normpath(w.pdf_path)==os.path.normpath(H+"/dossier-banque.pdf"),"nom choisi par l'utilisateur conservé")
 # 3 ouvrir un PDF existant
 w=run([src]); ok(w.pdf_path==src and w.origin_path==os.path.abspath(src) and len(w.grid_order)>0,f"ouvert comme clic droit : {w.header_label.text()} pages={len(w.grid_order)}")
 # 4 plusieurs fichiers

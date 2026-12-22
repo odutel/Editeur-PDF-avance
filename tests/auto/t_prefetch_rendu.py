@@ -21,3 +21,5 @@ w2=m.PdfPagePickerWindow(None,[]); w2.pdf_path=d+"/y.pdf"; w2.work_dir_obj=tempf
 w2.import_paths([d+"/a.pdf"]); QTest.qWait(500)
 e2=list(w2.grid_order)[0]; p2=w2.get_highres_path_for_entry(w2.page_entries[e2])
 ok(p2 and os.path.isfile(p2) and len(glob.glob(w2.work_dir_obj.name+"/preview-*.jpg"))==1 and not glob.glob(w2.work_dir_obj.name+"/preview-*.tmp*"),"clic pendant la préparation : un seul rendu, fichier complet")
+
+sys.stdout.flush(); os._exit(0)   # sous Windows, le nettoyage à la sortie bute sur les fichiers encore lus en arrière-plan

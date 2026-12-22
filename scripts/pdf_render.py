@@ -1,6 +1,7 @@
 """Rendu des pages (pdftoppm, ghostscript, PyMuPDF, pdfimages) et résolution des pages.
 
 Module de l'éditeur de PDF (Boîte à outils Dolphin), extrait de pdf_page_picker.py : le code est identique."""
+import plateforme
 import sys
 import os
 import re
@@ -118,7 +119,7 @@ def render_pages_via_ghostscript(pdf_path, work_dir, name_prefix="page", dpi=140
     quand même interpréter correctement."""
     prefix_pattern = os.path.join(work_dir, f"{name_prefix}-%d.jpg")
     subprocess.run(
-        ["gs", "-sDEVICE=jpeg", f"-r{dpi}", "-dNOPAUSE", "-dBATCH", "-dQUIET",
+        [plateforme.GS, "-sDEVICE=jpeg", f"-r{dpi}", "-dNOPAUSE", "-dBATCH", "-dQUIET",
          f"-o{prefix_pattern}", pdf_path],
         capture_output=True, timeout=180
     )
@@ -148,7 +149,7 @@ def detect_image_dpi(image_path, fallback=150):
             # dans l'unité STOCKÉE par le format (les PNG gardent des
             # pixels/centimètre : 300 ppp sortait "118.11", pris à tort
             # pour 118 ppp). Avec l'option, tout est converti en ppp.
-            ["identify", "-units", "PixelsPerInch", "-format", "%x %y", image_path],
+            [*plateforme.IDENTIFY, "-units", "PixelsPerInch", "-format", "%x %y", image_path],
             capture_output=True, text=True, timeout=15
         )
         parts = result.stdout.strip().split()
@@ -180,7 +181,7 @@ def _dpi_fit_a4(image_path):
     """Résolution (ppp) qui donne à l'image un côté long d'environ 29,7 cm (A4),
     ou None si la taille en pixels est illisible."""
     try:
-        r = subprocess.run(["identify", "-format", "%w %h", image_path],
+        r = subprocess.run([*plateforme.IDENTIFY, "-format", "%w %h", image_path],
                            capture_output=True, text=True, timeout=15)
         w, h = (float(v) for v in r.stdout.split()[:2])
         return int(max(72, min(600, round(max(w, h) / 11.69))))
@@ -192,7 +193,7 @@ def pdf_small_pages(pdf_path, min_area=298.0 * 420.0):
     """Pages plus petites qu'un A6 (298 x 420 pt) : renvoie (nombre, largeur_cm,
     hauteur_cm de la première page concernée). (0, 0, 0) si aucune ou si illisible."""
     try:
-        r = subprocess.run(["pdfinfo", "-f", "1", "-l", "100000", pdf_path],
+        r = subprocess.run(["pdfinfo", "-enc", "UTF-8", "-f", "1", "-l", "100000", pdf_path],
                            capture_output=True, text=True, timeout=60)
     except (subprocess.SubprocessError, OSError):
         return 0, 0, 0
@@ -221,7 +222,7 @@ def get_pdf_page_count(pdf_path):
     de pages que prévu)."""
     try:
         result = subprocess.run(
-            ["pdfinfo", pdf_path], capture_output=True, text=True, timeout=30
+            ["pdfinfo", "-enc", "UTF-8", pdf_path], capture_output=True, text=True, timeout=30
         )
         for line in result.stdout.splitlines():
             if line.startswith("Pages:"):
@@ -242,7 +243,7 @@ def render_pages_via_pdfimages(pdf_path, work_dir, name_prefix="page"):
     que pour des PDF scannés avec une image par page (cas courant) ;
     renvoie une liste vide si une page n'a pas exactement une image
     à en extraire, pour ne pas produire un résultat à moitié bon."""
-    info = subprocess.run(["pdfinfo", pdf_path], capture_output=True, text=True, timeout=30)
+    info = subprocess.run(["pdfinfo", "-enc", "UTF-8", pdf_path], capture_output=True, text=True, timeout=30)
     num_pages = 0
     for line in info.stdout.splitlines():
         if line.startswith("Pages:"):
@@ -329,7 +330,7 @@ def pdf_page_dpi(pdf_path, page_num):
     dpi = HIGHRES_DPI
     try:
         out = subprocess.run(
-            ["pdfinfo", "-f", str(page_num), "-l", str(page_num), pdf_path],
+            ["pdfinfo", "-enc", "UTF-8", "-f", str(page_num), "-l", str(page_num), pdf_path],
             capture_output=True, text=True, timeout=30).stdout
         m = re.search(r"Page\s+%d\s+size:\s+([\d.]+)\s+x\s+([\d.]+)" % int(page_num), out)
         if m:

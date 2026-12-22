@@ -39,6 +39,44 @@ LibreOffice, SANE et CUPS ne sont **pas** inclus : l'assistant du premier lancem
 
 Ce logiciel est distribué dans l'espoir qu'il soit utile, mais **sans aucune garantie**.
 
+### Version Windows (portage non officiel)
+
+Les sources de la version Windows sont celles du dépôt qui distribue l'installeur. L'installeur embarque :
+
+| Composant | Version | Licence |
+|---|---|---|
+| Python | 3.13.9 | PSF |
+| PyQt6 | 6.12.1 | GPL v3 |
+| Qt (PyQt6) | 6.12.1 | LGPL v3 |
+| PyMuPDF | 1.28.0 | AGPL v3 |
+| pikepdf | 10.18.5 | MPL 2.0 |
+| OCRmyPDF | 17.15.1 | MPL 2.0 |
+| pypdfium2 | 5.15.2 | BSD-3-Clause / Apache 2.0 |
+| Pillow | 13.0.0 | MIT-CMU |
+| img2pdf | 0.6.3 | LGPL v3 |
+| fpdf2 | 2.9.0 | LGPL v3 |
+| Ghostscript | 10.08.1 | AGPL v3 |
+| Poppler | 26.09.0 | GPL v2 / v3 |
+| qpdf | 12.4.3 | Apache 2.0 |
+| ImageMagick | 7.1.2-38 | ImageMagick License |
+| Tesseract | 5.5.3 | Apache 2.0 |
+| Leptonica | 1.87.0 | Leptonica (BSD) |
+| Tesseract data (fra, eng, osd) | - | Apache 2.0 |
+
+Sources des composants :
+
+- Python : <https://www.python.org/downloads/source/>
+- Ghostscript : <https://github.com/ArtifexSoftware/ghostpdl-downloads/releases>
+- Poppler : <https://poppler.freedesktop.org/> (Windows : <https://github.com/oschwartz10612/poppler-windows>)
+- qpdf : <https://github.com/qpdf/qpdf/releases>
+- ImageMagick : <https://github.com/ImageMagick/ImageMagick> (Windows : <https://github.com/ImageMagick/Windows>)
+- Tesseract : <https://github.com/tesseract-ocr/tesseract> (Windows : <https://github.com/UB-Mannheim/tesseract>)
+- Leptonica : <https://github.com/DanBloomberg/leptonica>
+- Tesseract data : <https://github.com/tesseract-ocr/tessdata_fast>
+- PyQt6, PyMuPDF, pikepdf, OCRmyPDF, pypdfium2, Pillow, img2pdf, fpdf2 : <https://pypi.org>
+
+Les DLL d'exécution Microsoft Visual C++ sont redistribuées aux conditions de Microsoft. LibreOffice et NAPS2 ne sont **pas** inclus.
+
 ## English
 
 **Advanced PDF Editor** is free software, released under the **GNU GPL version 3** (file `LICENSE`). Its source code is the project's GitHub repository: <https://github.com/Joffrey-Libre/Editeur-PDF-avance>.
@@ -75,3 +113,41 @@ The other bundled Python libraries (cryptography, lxml, pydantic, fontTools, img
 LibreOffice, SANE and CUPS are **not** included: the first-launch assistant can install them from your distribution's repositories.
 
 This software is distributed in the hope that it will be useful, but **without any warranty**.
+
+### Windows version (unofficial port)
+
+The sources of the Windows version are those of the repository that distributes the installer. The installer bundles:
+
+| Component | Version | License |
+|---|---|---|
+| Python | 3.13.9 | PSF |
+| PyQt6 | 6.12.1 | GPL v3 |
+| Qt (PyQt6) | 6.12.1 | LGPL v3 |
+| PyMuPDF | 1.28.0 | AGPL v3 |
+| pikepdf | 10.18.5 | MPL 2.0 |
+| OCRmyPDF | 17.15.1 | MPL 2.0 |
+| pypdfium2 | 5.15.2 | BSD-3-Clause / Apache 2.0 |
+| Pillow | 13.0.0 | MIT-CMU |
+| img2pdf | 0.6.3 | LGPL v3 |
+| fpdf2 | 2.9.0 | LGPL v3 |
+| Ghostscript | 10.08.1 | AGPL v3 |
+| Poppler | 26.09.0 | GPL v2 / v3 |
+| qpdf | 12.4.3 | Apache 2.0 |
+| ImageMagick | 7.1.2-38 | ImageMagick License |
+| Tesseract | 5.5.3 | Apache 2.0 |
+| Leptonica | 1.87.0 | Leptonica (BSD) |
+| Tesseract data (fra, eng, osd) | - | Apache 2.0 |
+
+Component sources:
+
+- Python : <https://www.python.org/downloads/source/>
+- Ghostscript : <https://github.com/ArtifexSoftware/ghostpdl-downloads/releases>
+- Poppler : <https://poppler.freedesktop.org/> (Windows : <https://github.com/oschwartz10612/poppler-windows>)
+- qpdf : <https://github.com/qpdf/qpdf/releases>
+- ImageMagick : <https://github.com/ImageMagick/ImageMagick> (Windows : <https://github.com/ImageMagick/Windows>)
+- Tesseract : <https://github.com/tesseract-ocr/tesseract> (Windows : <https://github.com/UB-Mannheim/tesseract>)
+- Leptonica : <https://github.com/DanBloomberg/leptonica>
+- Tesseract data : <https://github.com/tesseract-ocr/tessdata_fast>
+- PyQt6, PyMuPDF, pikepdf, OCRmyPDF, pypdfium2, Pillow, img2pdf, fpdf2 : <https://pypi.org>
+
+The Microsoft Visual C++ runtime DLLs are redistributed under Microsoft's terms. LibreOffice and NAPS2 are **not** included.

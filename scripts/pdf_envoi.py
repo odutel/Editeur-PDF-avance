@@ -1,6 +1,8 @@
 """Éditeur : envoi du PDF par courriel et conversion en document ODT."""
+import plateforme
 import datetime
 import os
+import sys
 import projet
 import re
 import shutil
@@ -87,6 +89,12 @@ class EnvoiMixin:
                 QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No, QMessageBox.StandardButton.No)
             if r != QMessageBox.StandardButton.Yes:
                 return
+        if plateforme.WINDOWS:             # pas de pièce jointe automatique : message vide + dossier du PDF
+            import signalement
+            signalement.ouvrir_messagerie("", base, "", job_pdf)
+            signalement.ouvrir_dossier(job_pdf)
+            QMessageBox.information(self, title, f"Joignez ce fichier à votre message :\n{job_pdf}")
+            return
         mailer = shutil.which("xdg-email")
         try:
             if not mailer:
@@ -107,7 +115,8 @@ class EnvoiMixin:
         if not order:
             return
         title = "Convertir en ODT"
-        script = os.path.join(os.path.dirname(os.path.abspath(__file__)), "convert_pdf_to_odt.sh")
+        script = os.path.join(os.path.dirname(os.path.abspath(__file__)),
+                              "odt_windows.py" if plateforme.WINDOWS else "convert_pdf_to_odt.sh")
         manque = []
         if not os.path.isfile(script):
             manque.append("le script de conversion en ODT (téléchargez de nouveau l'AppImage)" if projet.APPIMAGE else
@@ -116,7 +125,7 @@ class EnvoiMixin:
         lo_bin = office.chemin_libreoffice() or ("flatpak:" + office.FLATPAK_ID if office.flatpak_libreoffice() else "")
         if not lo_bin:
             manque.append("LibreOffice (Writer)")
-        if not projet.APPIMAGE and not shutil.which("kdialog"):     # Boîte à outils : questions posées avec kdialog
+        if not plateforme.WINDOWS and not projet.APPIMAGE and not shutil.which("kdialog"):     # Boîte à outils : questions posées avec kdialog
             manque.append("kdialog (les questions de la conversion s'affichent avec lui)")
         if not shutil.which("pdftotext"):
             manque.append("poppler-utils (pdftotext)")
@@ -152,11 +161,11 @@ class EnvoiMixin:
                 return
             # Page-image (scan) sans OCR possible : l'ODT serait vide, on le dit avant de commencer.
             try:
-                txt = subprocess.run(["pdftotext", job_pdf, "-"], capture_output=True, text=True, timeout=180).stdout
+                txt = subprocess.run(["pdftotext", "-enc", "UTF-8", job_pdf, "-"], capture_output=True, text=True, timeout=180).stdout
                 text_len = len(re.sub(r"\s", "", txt))
             except (OSError, subprocess.SubprocessError):
                 text_len = 1000
-            if text_len < 20 and not shutil.which("ocrmypdf"):
+            if text_len < 20 and not plateforme.WINDOWS and not shutil.which("ocrmypdf"):
                 r = QMessageBox.question(self, title,
                     "Ces pages sont des images (scan) : sans reconnaissance de texte, le document ODT serait vide.\n\n"
                     + ("La reconnaissance de texte (ocrmypdf) est introuvable : téléchargez de nouveau l'AppImage "
@@ -174,7 +183,8 @@ class EnvoiMixin:
                       "reconnaissance de texte) ;\nla conversion peut durer plusieurs minutes pour un scan.")
             started = time.time()
             try:
-                busy.call(subprocess.run, ["bash", script, job_pdf], env=env, capture_output=True, text=True,
+                lanceur = [sys.executable, "-X", "utf8"] if plateforme.WINDOWS else ["bash"]
+                busy.call(subprocess.run, [*lanceur, script, job_pdf], env=env, capture_output=True, text=True,
                           timeout=3600)
             finally:
                 busy.hide()

@@ -3,6 +3,7 @@ envoi à la file d'impression. La logique (options lp, aperçu, étalonnage) est
 
 Ces méthodes ont été sorties de pdf_page_picker.py sans changer leur code (version 0.13.77) ; la fenêtre principale
 les reçoit en héritant de PrintMixin."""
+import plateforme
 import sys
 import os
 import re
@@ -125,7 +126,7 @@ class PrintMixin:
                 self.run_calibration(cfg["printer"], parent, sample)
                 panel = pdf_print.PrintPanel(parent, total, with_range, title, preview)
             pdf_print.log("volet validé : " + ", ".join(f"{k}={v}" for k, v in cfg.items() if k != "test_path"))
-            if cfg["printer"] and not cfg["more"]:
+            if cfg["printer"] and not cfg["more"] and not plateforme.WINDOWS:     # Windows : QPrinter imprime directement
                 job = os.path.join(self.work_dir_obj.name, "impression-envoi.pdf")
                 printer = QPrinter(QPrinter.PrinterMode.HighResolution)
                 printer.setOutputFormat(QPrinter.OutputFormat.PdfFormat)

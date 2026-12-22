@@ -3,6 +3,7 @@ ou au chargeur, recto-verso (automatique ou semi-automatique), relecture des pag
 
 Ces méthodes ont été sorties de pdf_page_picker.py sans changer leur code (version 0.13.76) ; la fenêtre principale
 les reçoit en héritant de ScanMixin."""
+import plateforme
 import sys
 import os
 import subprocess
@@ -101,8 +102,8 @@ class ScanMixin:
         progress.setWindowModality(Qt.WindowModality.NonModal)
         progress.setMinimumDuration(0)
         process = QProcess(self)
-        process.setProgram("scanimage")
-        process.setArguments(args_extra)
+        process.setProgram(plateforme.SCANIMAGE[0])
+        process.setArguments(plateforme.SCANIMAGE[1:] + args_extra)
         # Le signal 'canceled' de QProgressDialog n'est pas toujours fiable : on le branche directement
         # et on interroge wasCanceled() une fois la boucle terminée.
         # On demande d'abord poliment à scanimage de s'arrêter (SIGTERM) : il dit alors au scanner d'annuler le
@@ -113,6 +114,8 @@ class ScanMixin:
             for b in progress.findChildren(QPushButton):
                 b.setEnabled(False)          # (pas de setCancelButton(None) : on est dans le clic de ce bouton)
             progress.show()                  # cancel() l'a cachée : on la remontre le temps que le scanner s'arrête
+            if plateforme.WINDOWS:      # terminate() ne fait rien à un programme sans fenêtre : on arrête aussi NAPS2
+                subprocess.run(["taskkill", "/F", "/T", "/PID", str(process.processId())], capture_output=True)
             process.terminate()
             QTimer.singleShot(SCAN_CANCEL_GRACE_MS, lambda: process.kill()
                               if process.state() != QProcess.ProcessState.NotRunning else None)
@@ -547,7 +550,7 @@ class ScanMixin:
     def _related_scanner_ids(self, device_id):
         """Autres noms, dans la liste actuelle de SANE, du scanner dont un nom vient d'échouer (meilleurs d'abord)."""
         try:
-            done = bg_call(subprocess.run, ["scanimage", "-L"], capture_output=True, text=True, timeout=30)
+            done = bg_call(subprocess.run, [*plateforme.SCANIMAGE, "-L"], capture_output=True, text=True, timeout=30)
         except (OSError, subprocess.SubprocessError):
             return []
         devices = parse_scanner_devices(done.stdout)
@@ -598,8 +601,8 @@ class ScanMixin:
         progress.show()
         QApplication.processEvents()
         process = QProcess(self)
-        process.setProgram("scanimage")
-        process.setArguments(["-L"])
+        process.setProgram(plateforme.SCANIMAGE[0])
+        process.setArguments(plateforme.SCANIMAGE[1:] + ["-L"])
         loop = QEventLoop()
         process.finished.connect(loop.quit)
         quit_loop_if_start_fails(process, loop)
@@ -707,6 +710,7 @@ class ScanMixin:
                              "(indiquée sur l'écran du scanner ou sur la page d'état de la box).")
         row.addWidget(refresh_btn)
         row.addWidget(add_btn)
+        add_btn.setVisible(not plateforme.WINDOWS)     # propre à SANE ; NAPS2 trouve les scanners du réseau
         lay.addLayout(row)
         device_combo = QComboBox()
         lay.addWidget(device_combo)

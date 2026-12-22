@@ -3,6 +3,7 @@ aperçu avant/après. Le calcul lui-même est dans printer_calibration.py.
 
 Ces méthodes ont été sorties de pdf_page_picker.py sans changer leur code (version 0.13.76) ; la fenêtre principale
 les reçoit en héritant de CalibrationMixin."""
+import plateforme
 import sys
 import os
 import subprocess
@@ -116,15 +117,22 @@ class CalibrationMixin:
             try:
                 chart = pc.make_chart(300)
                 printer = QPrinter(QPrinter.PrinterMode.HighResolution)
-                printer.setOutputFormat(QPrinter.OutputFormat.PdfFormat)
-                printer.setOutputFileName(pdf)
+                if plateforme.WINDOWS:          # pas de « lp » : la feuille part directement à l'imprimante choisie
+                    printer.setPrinterName(queue)
+                else:
+                    printer.setOutputFormat(QPrinter.OutputFormat.PdfFormat)
+                    printer.setOutputFileName(pdf)
                 printer.setResolution(300)
                 printer.setPageSize(QPageSize(QPageSize.PageSizeId.A4))
                 printer.setPageMargins(QMarginsF(0, 0, 0, 0))
                 painter = QPainter(printer)
+                ouvert = painter.isActive()
                 painter.drawImage(QRectF(0, 0, painter.device().width(), painter.device().height()), chart)
                 painter.end()
-                sent, msg = pdf_print.send_with_lp(queue, pdf, 1, "none", "normal")
+                if plateforme.WINDOWS:
+                    sent, msg = ouvert and printer.printerName() == queue, ""
+                else:
+                    sent, msg = pdf_print.send_with_lp(queue, pdf, 1, "none", "normal")
             finally:
                 busy.close()
             if not sent:

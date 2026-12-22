@@ -3,6 +3,7 @@ finitions (numéros, filigrane), sécurité (mot de passe), formulaire, réparat
 
 Ces méthodes ont été sorties de pdf_page_picker.py sans changer leur code (version 0.13.90) ; la fenêtre principale
 les reçoit en héritant de CreateMixin."""
+import plateforme
 import sys
 import os
 import shutil
@@ -592,7 +593,7 @@ class CreateMixin:
                         # CENTIMÈTRE ; avec « -density N » seul, ImageMagick prenait N
                         # pour des ppcm et rendait la page 2,54 fois trop petite
                         # (un A4 scanné à 300 ppp donnait une page de 8 x 12 cm).
-                        ["convert", src, "-set", "units", "PixelsPerInch",
+                        [*plateforme.CONVERT, src, "-set", "units", "PixelsPerInch",
                          "-set", "density", f"{image_dpi}x{image_dpi}", temp_pdf],
                         capture_output=True, timeout=60
                     )
@@ -693,7 +694,7 @@ class CreateMixin:
                 if normalize_result is None or normalize_result.returncode != 0 \
                         or not os.path.isfile(normalized_path):
                     normalize_result = busy.call(subprocess.run,
-                        ["gs", "-o", normalized_path, "-sDEVICE=pdfwrite",
+                        [plateforme.GS, "-o", normalized_path, "-sDEVICE=pdfwrite",
                          "-dFIXEDMEDIA", "-dPDFFitPage", "-sPAPERSIZE=a4",
                          "-dNOPAUSE", "-dBATCH", "-dQUIET", output_path],
                         capture_output=True, timeout=600
@@ -722,7 +723,7 @@ class CreateMixin:
                 else:
                     # module de compression absent : ancienne méthode « ebook »
                     busy.call(subprocess.run,
-                        ["gs", "-sDEVICE=pdfwrite", "-dCompatibilityLevel=1.4",
+                        [plateforme.GS, "-sDEVICE=pdfwrite", "-dCompatibilityLevel=1.4",
                          "-dPDFSETTINGS=/ebook", "-dNOPAUSE", "-dBATCH", "-dQUIET",
                          f"-sOutputFile={compressed_path}", output_path],
                         capture_output=True, timeout=180)

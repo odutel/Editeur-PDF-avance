@@ -1,6 +1,7 @@
 """Filtres d'image (ImageMagick), annotations (dessin) et signatures enregistrées.
 
 Module de l'éditeur de PDF (Boîte à outils Dolphin), extrait de pdf_page_picker.py : le code est identique."""
+import plateforme
 import sys
 import os
 import re
@@ -429,7 +430,7 @@ def render_pipeline(pix, params, work_dir, tag, ref=None, responsive=False):
     in_path = os.path.join(work_dir, f"vw-in-{tag}.ppm")
     out_path = os.path.join(work_dir, f"vw-out-{tag}.ppm")
     pix.save(in_path, "PPM")
-    cmd = ["convert", in_path]
+    cmd = [*plateforme.CONVERT, in_path]
     if abs(params["angle"]) >= 0.01:
         cmd += straighten_args(pix.width(), pix.height(), params["angle"], coloured_paper(pix))
     if params.get("denoise", 0):
@@ -1010,7 +1011,7 @@ def set_signature_thickness(name, level):
         r = f"{level * 0.3 * scale:.2f}"
         mult = f"{1.0 - level * 0.03:.2f}"
         top = f"{100 - level * 3}%"
-        cmd = ["convert", orig, "-channel", "RGB", "-morphology", "Erode", f"Disk:{r}", "-evaluate", "Multiply", mult,
+        cmd = [*plateforme.CONVERT, orig, "-channel", "RGB", "-morphology", "Erode", f"Disk:{r}", "-evaluate", "Multiply", mult,
                "+channel", "-channel", "A", "-morphology", "Dilate", f"Disk:{r}", "-level", f"0%,{top}", "+channel", tmp]
         try:
             res = subprocess.run(cmd, capture_output=True, timeout=60)
@@ -1074,11 +1075,11 @@ def _save_signature_from_file(src_path, make_transparent, name="Ma signature"):
     dest = _sig_path(name)
     tmp = dest + ".tmp.png"
     if make_transparent:
-        cmd = ["convert", src_path, "-background", "white", "-alpha", "remove", "-alpha", "off",
+        cmd = [*plateforme.CONVERT, src_path, "-background", "white", "-alpha", "remove", "-alpha", "off",
                "(", "+clone", "-colorspace", "Gray", "-level", "45%,88%", "-negate", ")",
                "-compose", "CopyOpacity", "-composite", "+repage", tmp]
     else:
-        cmd = ["convert", src_path, "-trim", "+repage", tmp]
+        cmd = [*plateforme.CONVERT, src_path, "-trim", "+repage", tmp]
     try:
         res = subprocess.run(cmd, capture_output=True, timeout=60)
     except (OSError, subprocess.TimeoutExpired):
@@ -1088,7 +1089,7 @@ def _save_signature_from_file(src_path, make_transparent, name="Ma signature"):
     if make_transparent:
         _remove_specks(tmp)
         try:
-            subprocess.run(["convert", tmp, "-trim", "+repage", tmp], capture_output=True, timeout=60)
+            subprocess.run([*plateforme.CONVERT, tmp, "-trim", "+repage", tmp], capture_output=True, timeout=60)
         except (OSError, subprocess.TimeoutExpired):
             pass
     os.replace(tmp, dest)
@@ -1101,14 +1102,14 @@ def _remove_specks(png_path):
     séparé dont la surface est inférieure à 1,2 % de l'encre totale. Les traits de la signature (même un point sur un « i »)
     sont plus grands et restent. Les bords adoucis des traits conservés ne sont pas touchés."""
     try:
-        w, h = (int(v) for v in subprocess.run(["identify", "-format", "%w %h", png_path], capture_output=True, text=True,
+        w, h = (int(v) for v in subprocess.run([*plateforme.IDENTIFY, "-format", "%w %h", png_path], capture_output=True, text=True,
                                                  timeout=30).stdout.split())
-        mean = float(subprocess.run(["convert", png_path, "-alpha", "extract", "-threshold", "25%", "-format", "%[fx:mean]", "info:"],
+        mean = float(subprocess.run([*plateforme.CONVERT, png_path, "-alpha", "extract", "-threshold", "25%", "-format", "%[fx:mean]", "info:"],
                                     capture_output=True, text=True, timeout=30).stdout)
         area = max(3, round(0.012 * mean * w * h))
         r = max(2, round(h / 40.0))
         tmp = png_path + ".net.png"
-        cmd = ["convert", png_path, "(", "-clone", "0", "-alpha", "extract", ")",
+        cmd = [*plateforme.CONVERT, png_path, "(", "-clone", "0", "-alpha", "extract", ")",
                "(", "-clone", "1", "-threshold", "25%", "-define", f"connected-components:area-threshold={area}",
                "-define", "connected-components:mean-color=true", "-connected-components", "8",
                "-morphology", "Dilate", f"Disk:{r}", ")",

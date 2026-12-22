@@ -3,6 +3,7 @@ import os as _o, tempfile as _t
 import os, sys, subprocess, tempfile
 os.environ["QT_QPA_PLATFORM"]="offscreen"; os.environ["HOME"]=tempfile.mkdtemp()
 sys.path.insert(0,_o.path.join(_o.path.dirname(_o.path.abspath(__file__)),"..","..","scripts"))
+import plateforme
 from PyQt6.QtWidgets import QApplication
 from PyQt6.QtCore import Qt
 from PyQt6.QtGui import QImage, QColor, QPainter, QPixmap, QFont, QPen
@@ -19,7 +20,7 @@ for i in range(9): p.drawText(200,680+i*95,"Nom de l'entreprise (ou de l'organis
 p.end()
 d=tempfile.mkdtemp(); im.save(d+"/g.png")
 # scan réaliste : léger flou, renforcement du scanner (liseré clair), bruit, JPEG 4:2:0
-subprocess.run(["convert",d+"/g.png","-blur","0x1.1","-unsharp","0x3+4+0","-attenuate","0.15","+noise","Gaussian","-quality","82","-sampling-factor","4:2:0",d+"/g.jpg"],check=True)
+subprocess.run([*plateforme.CONVERT, d+"/g.png","-blur","0x1.1","-unsharp","0x3+4+0","-attenuate","0.15","+noise","Gaussian","-quality","82","-sampling-factor","4:2:0",d+"/g.jpg"],check=True)
 src=QPixmap(d+"/g.jpg")
 out=pdf_annot.render_pipeline(src,{"filter":"none","brightness":0,"contrast":0,"angle":0.0,"ghost":37,"denoise":0},d,"t").toImage()
 def moy(x0,y0,x1,y1):
